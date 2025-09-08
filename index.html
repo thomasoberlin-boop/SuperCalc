@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AscentCore | ROI Calculator</title>
+    <style>
+        /* --- Base Styles & Fonts --- */
+        :root {
+            --brand-dark-blue: #192A51;
+            --brand-accent: #007bff;
+            --background-light: #f8f9fa;
+            --text-color: #333;
+            --text-light: #fff;
+            --border-color: #dee2e6;
+            --output-highlight: #28a745;
+        }
+
+        @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap');
+
+        body {
+            font-family: 'Roboto', -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+            background-color: var(--background-light);
+            color: var(--text-color);
+            margin: 0;
+            padding: 2rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        /* --- Main Container --- */
+        .container {
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            max-width: 1000px;
+            width: 100%;
+            overflow: hidden;
+        }
+
+        /* --- Header --- */
+        .header {
+            padding: 1.5rem 2rem;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--brand-dark-blue);
+        }
+        
+        .logo-symbol {
+            display: inline-block;
+            border: 2px solid var(--brand-dark-blue);
+            border-radius: 50%;
+            width: 28px;
+            height: 28px;
+            text-align: center;
+            line-height: 28px;
+            margin-right: 8px;
+            font-size: 1.5rem;
+        }
+
+
+        /* --- Hero Section --- */
+        .hero {
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .hero h1 {
+            font-size: 2.2rem;
+            margin: 0 0 0.5rem 0;
+            color: var(--brand-dark-blue);
+        }
+
+        .hero p {
+            font-size: 1.1rem;
+            color: #6c757d;
+            margin-bottom: 1.5rem;
+        }
+
+        .role-toggle {
+            display: flex;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .role-toggle button {
+            background-color: #e9ecef;
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 0.5rem 1.5rem;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: all 0.2s ease-in-out;
+        }
+
+        .role-toggle button:hover {
+            background-color: #ced4da;
+        }
+
+        .role-toggle button.active {
+            background-color: var(--brand-dark-blue);
+            color: var(--text-light);
+            border-color: var(--brand-dark-blue);
+        }
+        
+        .value-prop {
+            background-color: #eef3ff;
+            color: var(--brand-dark-blue);
+            padding: 0.75rem;
+            border-radius: 6px;
+            font-weight: 500;
+            min-height: 40px; /* Prevents layout shift */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* --- Calculator Section --- */
+        .calculator {
+            display: flex;
+            padding: 2rem;
+            gap: 2rem;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .input-panel, .output-panel {
+            flex: 1;
+        }
+
+        h4 {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--brand-dark-blue);
+            margin-top: 0;
+            margin-bottom: 1.5rem;
+        }
+        
+        .input-group {
+            margin-bottom: 1rem;
+        }
+        
+        .input-group label {
+            display: block;
+            font-size: 0.9rem;
+            margin-bottom: 0.25rem;
+            color: #495057;
+        }
+        
+        .input-group input {
+            width: 100%;
+            padding: 0.6rem;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            font-size: 1rem;
+            box-sizing: border-box; /* Important for padding */
+        }
+        
+        .output-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .output-item:last-child {
+            border-bottom: none;
+        }
+        
+        .output-item .label {
+            font-size: 1rem;
+        }
+        
+        .output-item .value {
+            font-size: 1.1rem;
+            font-weight: 500;
+        }
+
+        .output-item.primary .label {
+            font-size: 1.1rem;
+            font-weight: 700;
+        }
+        
+        .output-item.primary .value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--output-highlight);
+        }
+
+        .output-item.secondary .value {
+            color: var(--brand-dark-blue);
+        }
+        
+        .output-item .placeholder {
+            color: #6c757d;
+            font-style: italic;
+            font-size: 1rem;
+        }
+
+        /* --- CTA Section --- */
+        .cta-section {
+            text-align: center;
+            padding: 2.5rem 2rem;
+            background-color: var(--background-light);
+            border-top: 1px solid var(--border-color);
+        }
+
+        .cta-section h3 {
+            font-size: 1.5rem;
+            margin-top: 0;
+            margin-bottom: 0.5rem;
+            color: var(--brand-dark-blue);
+        }
+        
+        .cta-section p {
+            max-width: 600px;
+            margin: 0 auto 1.5rem auto;
+            color: #495057;
+        }
+        
+        .cta-primary {
+            background-color: var(--brand-accent);
+            color: var(--text-light);
+            border: none;
+            border-radius: 5px;
+            padding: 0.8rem 2rem;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            margin-bottom: 1rem;
+        }
+
+        .cta-primary:hover {
+            background-color: #0056b3;
+        }
+        
+        .cta-secondary {
+            background: none;
+            border: none;
+            color: var(--brand-accent);
+            text-decoration: underline;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+        
+        /* --- Footer --- */
+        .footer {
+            padding: 1.5rem 2rem;
+            text-align: center;
+            font-size: 0.9rem;
+            color: #6c757d;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header class="header">
+            <div class="logo">ASCENTCORE</div>
+        </header>
+
+        <section class="hero">
+            <h1>Stop Wasting, Start Winning.</h1>
+            <p>See the multi-million dollar impact of AI-powered fresh inventory management. In 60 seconds.</p>
+            
+            <div class="role-toggle">
+                <button id="role-ceo" class="active">CEO</button>
+                <button id="role-cfo">CFO</button>
+                <button id="role-cto">CTO</button>
+            </div>
+
+            <div class="value-prop" id="value-prop">
+                See the total EBITDA and competitive advantage our AI can unlock for your stores.
+            </div>
+        </section>
+
+        <section class="calculator">
+            <div class="input-panel">
+                <h4>Enter Your Metrics</h4>
+                <div class="input-group">
+                    <label for="storeCount">Number of Stores</label>
+                    <input type="number" id="storeCount" value="150">
+                </div>
+                <div class="input-group">
+                    <label for="avgWeeklySales">Avg. Weekly Sales / Store (€)</label>
+                    <input type="number" id="avgWeeklySales" value="50000">
+                </div>
+                <div class="input-group">
+                    <label for="perishablesPercent">% Sales from Perishables</label>
+                    <input type="number" id="perishablesPercent" value="40">
+                </div>
+                <div class="input-group">
+                    <label for="shrinkPercent">Current Fresh Shrink %</label>
+                    <input type="number" id="shrinkPercent" value="8.5">
+                </div>
+                <div class="input-group">
+                    <label for="marginPercent">Avg. Gross Margin %</label>
+                    <input type="number" id="marginPercent" value="35">
+                </div>
+                <div class="input-group">
+                    <label for="laborHours">Fresh Dept. Labor Hours / Week</label>
+                    <input type="number" id="laborHours" value="400">
+                </div>
+                <div class="input-group">
+                    <label for="laborRate">Fully-Loaded Labor Rate (€/hr)</label>
+                    <input type="number" id="laborRate" value="22">
+                </div>
+                </div>
+            <div class="output-panel">
+                <h4>Your Estimated Annual Impact</h4>
+
+                <div class="output-item primary">
+                    <span class="label">Annual Shrink Reduction</span>
+                    <span class="value" id="annualShrinkReduction">€0</span>
+                </div>
+                <div class="output-item secondary">
+                    <span class="label">Margin Lift</span>
+                    <span class="value" id="marginLift">0 bps</span>
+                </div>
+                <div class="output-item secondary">
+                    <span class="label">EBITDA Impact</span>
+                    <span class="value" id="ebitdaImpact">€0</span>
+                </div>
+                <div class="output-item">
+                    <span class="label">Markdown Recovery Gain</span>
+                    <span class="value" id="markdownRecoveryGain">€0</span>
+                </div>
+                <div class="output-item">
+                    <span class="label">Labor Reallocation Savings</span>
+                    <span class="value" id="laborReallocationSavings">€0</span>
+                </div>
+                <div class="output-item">
+                    <span class="label">Working Capital Released</span>
+                    <span class="value" id="workingCapitalReleased">€0</span>
+                </div>
+                 <hr style="margin: 1rem 0; border: 0; border-top: 1px solid #e9ecef;">
+                <div class="output-item">
+                    <span class="label">Payback Period</span>
+                    <span class="value placeholder">Calculated during your review</span>
+                </div>
+                <div class="output-item">
+                    <span class="label">12-Month ROI</span>
+                    <span class="value placeholder">Calculated during your review</span>
+                </div>
+            </div>
+        </section>
+
+        <section class="cta-section">
+            <h3>Ready to make these numbers a reality?</h3>
+            <p>Your results are based on conservative estimates from industry data. A brief, personalized review can refine this forecast and calculate your specific payback period and ROI.</p>
+            <button class="cta-primary">Book a 20-min Review of Your Results</button><br>
+            <button class="cta-secondary">Download your results as a 1-pager</button>
+        </section>
+
+        <footer class="footer">
+            <p>Trusted by Business Leaders to Turn Data Into a Competitive Advantage.</p>
+            <p style="font-size: 0.8rem;"><em>Data Privacy: Your data is for calculation purposes only and is never stored or shared.</em></p>
+        </footer>
+    </div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        // --- MODEL ASSUMPTIONS (FIXED VALUES) ---
+        const SHRINK_REDUCTION_RATE = 0.20; // 20%
+        const LABOR_SAVINGS_RATE = 0.035;   // 3.5%
+        const MARKDOWN_RECOVERY_RATE = 0.15; // 15%
+
+        // --- DOM ELEMENT REFERENCES ---
+        const inputs = {
+            stores: document.getElementById('storeCount'),
+            weeklySales: document.getElementById('avgWeeklySales'),
+            perishables: document.getElementById('perishablesPercent'),
+            shrink: document.getElementById('shrinkPercent'),
+            margin: document.getElementById('marginPercent'),
+            laborHours: document.getElementById('laborHours'),
+            laborRate: document.getElementById('laborRate'),
+        };
+
+        const outputs = {
+            shrinkReduction: document.getElementById('annualShrinkReduction'),
+            marginLift: document.getElementById('marginLift'),
+            ebitdaImpact: document.getElementById('ebitdaImpact'),
+            markdownGain: document.getElementById('markdownRecoveryGain'),
+            laborSavings: document.getElementById('laborReallocationSavings'),
+            workingCapital: document.getElementById('workingCapitalReleased'),
+        };
+        
+        const roleToggle = {
+            ceo: document.getElementById('role-ceo'),
+            cfo: document.getElementById('role-cfo'),
+            cto: document.getElementById('role-cto'),
+            valueProp: document.getElementById('value-prop'),
+        };
+        
+        const valueProps = {
+            ceo: "See the total EBITDA and competitive advantage our AI can unlock for your stores.",
+            cfo: "Model the precise ROI, payback period, and working capital benefits of eliminating shrink.",
+            cto: "Calculate the labor reallocation savings and efficiency gains from smarter ordering."
+        };
+
+        // --- CALCULATION LOGIC ---
+        function calculateAndDisplay() {
+            // Get raw values, default to 0 if empty
+            const S = parseFloat(inputs.stores.value) || 0;
+            const W = parseFloat(inputs.weeklySales.value) || 0;
+            const P = (parseFloat(inputs.perishables.value) || 0) / 100;
+            const R = (parseFloat(inputs.shrink.value) || 0) / 100;
+            const M = (parseFloat(inputs.margin.value) || 0) / 100;
+            const H = parseFloat(inputs.laborHours.value) || 0;
+            const L = parseFloat(inputs.laborRate.value) || 0;
+
+            // Perform calculations
+            const annualPerishableSales = S * 52 * W * P;
+            
+            const annualShrinkSavings = annualPerishableSales * R * SHRINK_REDUCTION_RATE;
+            const markdownRecoveryGain = annualPerishableSales * MARKDOWN_RECOVERY_RATE * M;
+            const laborSavings = S * 52 * H * L * LABOR_SAVINGS_RATE;
+
+            const totalSavings = annualShrinkSavings + markdownRecoveryGain + laborSavings;
+            
+            const marginLiftBps = annualPerishableSales > 0 ? (totalSavings / annualPerishableSales) * 10000 : 0;
+            
+            // Illustrative working capital: Value of 2 weeks of perishable inventory
+            const workingCapitalReleased = (S * W * P) * 2;
+
+
+            // --- FORMAT AND DISPLAY OUTPUTS ---
+            const formatCurrency = (value) => {
+                return new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR', minimumFractionDigits: 0, maximumFractionDigits: 0 }).format(value);
+            };
+
+            outputs.shrinkReduction.textContent = formatCurrency(annualShrinkSavings);
+            outputs.markdownGain.textContent = formatCurrency(markdownRecoveryGain);
+            outputs.laborSavings.textContent = formatCurrency(laborSavings);
+            outputs.ebitdaImpact.textContent = formatCurrency(totalSavings);
+            outputs.marginLift.textContent = `${Math.round(marginLiftBps)} bps`;
+            outputs.workingCapital.textContent = formatCurrency(workingCapitalReleased);
+        }
+
+        // --- EVENT LISTENERS ---
+        // Calculate on any input change
+        Object.values(inputs).forEach(input => {
+            input.addEventListener('input', calculateAndDisplay);
+        });
+        
+        // Handle role toggle clicks
+        function handleRoleChange(e) {
+            const selectedRole = e.target.id.split('-')[1]; // 'ceo', 'cfo', or 'cto'
+            
+            // Update button styles
+            [roleToggle.ceo, roleToggle.cfo, roleToggle.cto].forEach(btn => btn.classList.remove('active'));
+            e.target.classList.add('active');
+            
+            // Update value prop text
+            roleToggle.valueProp.textContent = valueProps[selectedRole];
+        }
+
+        roleToggle.ceo.addEventListener('click', handleRoleChange);
+        roleToggle.cfo.addEventListener('click', handleRoleChange);
+        roleToggle.cto.addEventListener('click', handleRoleChange);
+
+        // --- INITIAL CALCULATION on page load ---
+        calculateAndDisplay();
+    });
+</script>
+</body>
+</html>
